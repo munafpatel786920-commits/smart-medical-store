@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    function isValidKeyId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 40 && id.matches('^SM-[A-Z0-9-]+$');
+    }
+
+    function isValidLoginId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 40 && id.matches('^[a-z0-9._-]+$');
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function myStoreId() {
+      return hasUserDoc() ? myUserData().storeId : null;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email.lower() == 'patelmunaf90@gmail.com' ||
+        (hasUserDoc() && myUserData().role == 'super-admin')
+      );
+    }
+
+    function isStoreOwner(storeId) {
+      return isSignedIn() && hasUserDoc() && myUserData().role == 'store-owner' && myUserData().storeId == storeId;
+    }
+
+    // One-time activation keys (no public list; get only by exact secret key)
+    match /activationKeys/{key} {
+      allow get: if isValidKeyId(key);
+      allow list: if isSuperAdmin();
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        isValidKeyId(key) &&
+        existing().status == 'pending' &&
+        incoming().status == 'used' &&
+        incoming().activatedByUid == request.auth.uid &&
+        incoming().key == existing().key &&
+        incoming().storeId == existing().storeId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'activatedByUid', 'activatedLoginId', 'activatedAt'])
+      );
+    }
+
+    // Helper: verifies the request atomically redeems the store's pending activation key
+    function isRedeemingStoreKey(storeId) {
+      let storeBefore = get(/databases/$(database)/documents/stores/$(storeId)).data;
+      let keyId = storeBefore.get('activationKey', '');
+      return isSignedIn() &&
+        storeBefore.get('activationStatus', '') == 'pending' &&
+        keyId is string && keyId.size() >= 6 &&
+        get(/databases/$(database)/documents/activationKeys/$(keyId)).data.status == 'pending' &&
+        getAfter(/databases/$(database)/documents/activationKeys/$(keyId)).data.status == 'used' &&
+        getAfter(/databases/$(database)/documents/activationKeys/$(keyId)).data.activatedByUid == request.auth.uid;
+    }
+
+    // Customer-chosen Login ID -> Auth email mapping (no public list)
+    match /storeLogins/{loginId} {
+      allow get: if isValidLoginId(loginId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() || (
+        isSignedIn() &&
+        isValidLoginId(loginId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().loginId == loginId &&
+        incoming().role == 'store-owner' &&
+        incoming().storeId is string &&
+        incoming().authEmail is string &&
+        exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+        isRedeemingStoreKey(incoming().storeId)
+      );
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        isValidLoginId(loginId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().loginId == loginId &&
+        incoming().role == 'store-owner' &&
+        (incoming().storeId == existing().storeId || !exists(/databases/$(database)/documents/stores/$(existing().storeId))) &&
+        exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+        isRedeemingStoreKey(incoming().storeId)
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Medical store licenses
+    match /stores/{storeId} {
+      allow get: if true;
+      allow list: if isSuperAdmin() || (request.query.limit != null && request.query.limit <= 1);
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isStoreOwner(storeId) || (
+        isSignedIn() &&
+        existing().get('activationStatus', '') == 'pending' &&
+        incoming().activationStatus == 'activated' &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['activationStatus', 'loginId', 'authEmail', 'ownerUid', 'activatedAt']) &&
+        isRedeemingStoreKey(storeId)
+      );
+    }
+
+    // User profiles (prevents self-assigned super-admin escalation)
+    match /users/{uid} {
+      allow get: if isSignedIn() && (
+        request.auth.uid == uid ||
+        isSuperAdmin() ||
+        (hasUserDoc() && existing().storeId == myStoreId())
+      );
+      allow list: if isSuperAdmin() || (isSignedIn() && hasUserDoc() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == uid &&
+        incoming().uid == uid &&
+        incoming().role in ['store-owner', 'accountant'] && (
+          (request.auth.token.email.lower() == 'aaa@gmail.com' && incoming().storeId == 'STORE-AAA' && incoming().role == 'store-owner') ||
+          (incoming().role == 'store-owner' &&
+            exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+            (isRedeemingStoreKey(incoming().storeId) ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('ownerUid', '') == request.auth.uid ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('authEmail', '').lower() == request.auth.token.email.lower() ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('email', '').lower() == request.auth.token.email.lower())) ||
+          (exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())) &&
+            get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.status == 'active' &&
+            get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.storeId == incoming().storeId &&
+            get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.role == incoming().role)
+        )
+      );
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == uid &&
+        incoming().get('uid', uid) == existing().get('uid', uid) && (
+          (incoming().role == existing().role &&
+            incoming().get('storeId', '') == existing().get('storeId', '')) ||
+          (
+            existing().role != 'super-admin' &&
+            incoming().role == 'store-owner' &&
+            exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+            (existing().get('storeId', '') == '' || !exists(/databases/$(database)/documents/stores/$(existing().get('storeId', '')))) &&
+            (isRedeemingStoreKey(incoming().storeId) ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('ownerUid', '') == request.auth.uid ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('authEmail', '').lower() == request.auth.token.email.lower() ||
+             get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.get('email', '').lower() == request.auth.token.email.lower())
+          )
+        )
+      );
+      allow delete: if isSuperAdmin() || (isSignedIn() && isStoreOwner(existing().storeId));
+    }
+
+    // Staff / owner invites
+    match /invites/{email} {
+      allow get: if true;
+      allow list: if isSuperAdmin() || (isSignedIn() && hasUserDoc() && existing().storeId == myStoreId());
+      allow create, update: if isSuperAdmin() ||
+        (isSignedIn() && isStoreOwner(incoming().storeId)) ||
+        (isSignedIn() && request.auth.token.email == email && incoming().status == 'active' &&
+          incoming().role == 'store-owner' &&
+          exists(/databases/$(database)/documents/stores/$(incoming().storeId)) &&
+          isRedeemingStoreKey(incoming().storeId));
+      allow delete: if isSuperAdmin() || (isSignedIn() && isStoreOwner(existing().storeId));
+    }
+
+    // SaaS subscription invoices & global settings
+    match /subscriptionInvoices/{invoiceId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // Store-scoped operational collections
+    match /medicines/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+
+    match /bills/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+
+    match /customers/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+
+    match /suppliers/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+
+    match /purchases/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+
+    match /expenses/{docId} {
+      allow read: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+      allow create: if isSuperAdmin() || (isSignedIn() && incoming().storeId == myStoreId());
+      allow update: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId() && incoming().storeId == existing().storeId);
+      allow delete: if isSuperAdmin() || (isSignedIn() && existing().storeId == myStoreId());
+    }
+  }
+}
