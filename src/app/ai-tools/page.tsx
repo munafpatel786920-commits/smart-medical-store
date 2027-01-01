@@ -238,7 +238,7 @@ export default function AiToolsPage() {
 
   if (isDemo) {
     return (
-      <div className="flex min-h-screen bg-background">
+      <div className="flex flex-col min-h-screen bg-background">
         <Sidebar />
         <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8 flex items-center justify-center">
           <DemoLockedCard sectionName="AI Pharmacy Assistant" />
@@ -249,7 +249,7 @@ export default function AiToolsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       <Sidebar />
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">

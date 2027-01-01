@@ -107,7 +107,7 @@ export default function SuperAdminDashboard() {
   if (!isSuperAdmin) return null;
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
       <Sidebar />
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
         <header className="mb-8">

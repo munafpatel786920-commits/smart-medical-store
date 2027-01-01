@@ -196,7 +196,7 @@ export default function SettingsPage() {
 
   if (isDemo) {
     return (
-      <div className="flex min-h-screen bg-background">
+      <div className="flex flex-col min-h-screen bg-background">
         <Sidebar />
         <main className="flex-1 p-4 md:p-8 pb-24">
           <DemoLockedCard sectionName="Store Settings & Backups" />
@@ -207,15 +207,15 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       <Sidebar />
-      <main className="flex-1 p-4 md:p-8 pb-24">
-        <header className="mb-8">
+      <main className="flex-1 w-full px-3 sm:px-4 md:px-5 py-4 md:py-6 pb-24 md:pb-8">
+        <header className="mb-6">
           <h1 className="text-3xl font-bold uppercase tracking-tight">Store Configuration</h1>
           <p className="text-muted-foreground">Manage Branding & Online Payments</p>
         </header>
 
-        <div className="max-w-2xl space-y-6">
+        <div className="w-full space-y-6">
           <Card className="border-none shadow-md overflow-hidden">
             <CardHeader className="bg-muted/30">
               <CardTitle className="text-lg flex items-center gap-2"><ImageIcon className="h-5 w-5" /> Logo & Identity</CardTitle>

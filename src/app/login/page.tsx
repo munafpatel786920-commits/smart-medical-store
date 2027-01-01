@@ -29,8 +29,6 @@ import {
   Pill as PillIcon,
   Loader2,
   ShieldCheck,
-  Activity,
-  PlusSquare,
   Lock,
   User,
   AlertCircle,
@@ -40,7 +38,6 @@ import {
   Play,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import Image from "next/image";
 
 function LoginForm() {
   const router = useRouter();
@@ -342,135 +339,127 @@ function LoginForm() {
     );
   }
 
-  const medicalBg =
-    "https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=1000";
-
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
-      <div className="hidden md:flex md:w-1/2 relative overflow-hidden bg-primary">
-        <Image
-          src={medicalBg}
-          alt="Pharmacy"
-          fill
-          className="object-cover opacity-30 mix-blend-overlay"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/50 to-transparent" />
-        <div className="relative z-10 p-12 flex flex-col justify-between h-full text-white">
-          <div className="flex items-center gap-3">
-            <div className="bg-white p-2 rounded-xl shadow-lg">
-              <PillIcon className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="text-2xl font-black uppercase tracking-tighter italic">
-              Smart Medical
-            </h2>
+      <div className="hidden md:flex md:w-[46%] lg:w-1/2 relative bg-primary text-primary-foreground p-10 lg:p-14 flex-col justify-between border-r border-primary/80">
+        <div className="absolute inset-5 border border-primary-foreground/15 pointer-events-none rounded-sm" />
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-md border border-primary-foreground/30 bg-primary-foreground/10 flex items-center justify-center">
+            <PillIcon className="h-5 w-5 text-primary-foreground" />
           </div>
-          <div className="space-y-6">
-            <h1 className="text-6xl font-black leading-tight uppercase tracking-tighter">
-              The Smart Way <br /> to Manage <br />{" "}
-              <span className="text-accent">Pharmacy.</span>
-            </h1>
-            <p className="text-xl font-medium opacity-80 max-w-md">
-              Complete inventory, automated billing, and secure patient records in
-              one place.
-            </p>
-            <div className="flex gap-4">
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full border border-white/20 backdrop-blur-md">
-                <Activity className="h-4 w-4" />
-                <span className="text-[10px] font-black uppercase">
-                  Real-time Stock
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full border border-white/20 backdrop-blur-md">
-                <PlusSquare className="h-4 w-4" />
-                <span className="text-[10px] font-black uppercase">
-                  Smart Billing
-                </span>
-              </div>
+          <h2 className="font-headline text-xl font-semibold tracking-tight text-primary-foreground">
+            Smart Medical
+          </h2>
+        </div>
+
+        <div className="relative z-10 space-y-6 max-w-md">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary-foreground/70">
+            Pharmacy Management System
+          </p>
+          <h1 className="font-headline text-3xl lg:text-4xl font-semibold leading-[1.15] tracking-tight text-primary-foreground">
+            Orderly Billing, Stock &amp; Patient Accounts.
+          </h1>
+          <div className="h-px w-16 bg-primary-foreground/30" />
+          <p className="text-sm lg:text-base leading-relaxed text-primary-foreground/80">
+            Manage daily prescriptions, batch inventory, supplier purchases, and financial ledgers in one reliable workspace.
+          </p>
+          <div className="pt-2 space-y-2.5 text-sm text-primary-foreground/85">
+            <div className="flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 bg-primary-foreground/70" />
+              <span>Real-time batch &amp; expiry tracking</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 bg-primary-foreground/70" />
+              <span>Instant GST invoicing &amp; thermal print</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 bg-primary-foreground/70" />
+              <span>Customer credit &amp; supplier ledgers</span>
             </div>
           </div>
-          <div className="text-[10px] font-bold opacity-50 uppercase tracking-[0.2em]">
-            © 2026 SMART MEDICAL SOLUTIONS
-          </div>
+        </div>
+
+        <div className="relative z-10 text-xs text-primary-foreground/60">
+          © 2026 Global Software · Smart Medical
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 md:p-12 bg-muted/30">
+      <div className="flex-1 flex items-center justify-center p-5 sm:p-8 md:p-12 bg-background">
         <div className="w-full max-w-md">
-          <Card className="border-none shadow-2xl bg-card/80 backdrop-blur-xl">
-            <CardHeader className="space-y-4 pb-5">
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-muted border border-border/60">
-                <div className="flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-xl bg-background text-primary font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm text-center leading-tight">
+          <Card className="border border-border bg-card shadow-sm">
+            <CardHeader className="space-y-4 pb-5 border-b border-border/70">
+              <div className="grid grid-cols-2 border border-border rounded-md overflow-hidden bg-muted/50">
+                <div className="flex items-center justify-center gap-1.5 h-10 px-2 bg-card text-primary font-semibold text-xs border-r border-border">
                   <Lock className="h-3.5 w-3.5 shrink-0" /> <span>Login</span>
                 </div>
                 <Link
                   href="/activate"
-                  className="flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-xl text-muted-foreground hover:text-primary hover:bg-background/60 font-black text-[11px] sm:text-xs uppercase tracking-wider transition-colors text-center leading-tight"
+                  className="flex items-center justify-center gap-1.5 h-10 px-2 text-muted-foreground hover:text-primary hover:bg-card/60 font-medium text-xs transition-colors"
                 >
                   <KeyRound className="h-3.5 w-3.5 shrink-0" /> <span>Activate License</span>
                 </Link>
               </div>
               <div className="space-y-1">
-                <CardTitle className="text-3xl font-black uppercase tracking-tight">
-                  Security Portal
+                <CardTitle className="font-headline text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+                  Sign in to Store
                 </CardTitle>
-                <CardDescription className="text-base font-medium">
-                  Enter your Login ID or Email to continue.
+                <CardDescription className="text-sm text-muted-foreground">
+                  Enter your Login ID, Store ID, or registered Email.
                 </CardDescription>
               </div>
             </CardHeader>
-            <CardContent>
-              <form onSubmit={handleAuth} className="space-y-5">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+            <CardContent className="pt-5">
+              <form onSubmit={handleAuth} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-foreground">
                     Login ID / Email
                   </Label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                      <User className="h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     </div>
                     <Input
                       placeholder="Login ID, Store ID, or Email"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      className="h-14 pl-12 bg-background border-muted hover:border-primary/50 focus:border-primary transition-all text-base font-semibold rounded-2xl"
+                      className="h-11 pl-10 bg-background border-border focus:border-primary text-sm"
                       required
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                    Secure Password
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-foreground">
+                    Password
                   </Label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <Lock className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                      <Lock className="h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     </div>
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-14 pl-12 pr-12 bg-background border-muted hover:border-primary/50 focus:border-primary transition-all text-base font-semibold rounded-2xl"
+                      className="h-11 pl-10 pr-10 bg-background border-border focus:border-primary text-sm"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center text-muted-foreground hover:text-foreground"
+                      className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground hover:text-foreground"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
                 {needsActivationId && (
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-bold text-amber-800">
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-md flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-amber-900">
                       Account pending activation.
                     </p>
-                    <Button asChild size="sm" variant="outline" className="h-8 text-[11px] font-black border-amber-400 text-amber-900">
+                    <Button asChild size="sm" variant="outline" className="h-8 text-xs border-amber-400 text-amber-900">
                       <Link href={`/activate?id=${encodeURIComponent(needsActivationId)}`}>
                         Activate Now
                       </Link>
@@ -480,41 +469,41 @@ function LoginForm() {
 
                 <Button
                   type="submit"
-                  className="w-full h-16 text-lg font-black uppercase tracking-widest shadow-2xl shadow-primary/20 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all mt-2"
+                  className="w-full h-11 text-sm font-medium mt-1"
                   disabled={loading}
                 >
                   {loading ? (
-                    <div className="flex items-center gap-3">
-                      <Loader2 className="h-6 w-6 animate-spin" />
-                      <span>Verifying...</span>
-                    </div>
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Verifying...
+                    </span>
                   ) : (
-                    "Authorize Session"
+                    "Sign In"
                   )}
                 </Button>
               </form>
 
-              <div className="mt-6 pt-5 border-t border-dashed space-y-4">
+              <div className="mt-5 pt-5 border-t border-border space-y-3.5">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleStartDemo}
                   disabled={loading}
-                  className="w-full min-h-12 h-auto py-3 px-4 whitespace-normal text-center rounded-2xl font-black uppercase text-xs tracking-wider border-amber-500/50 bg-amber-50/70 text-amber-900 hover:bg-amber-500 hover:text-white gap-2"
+                  className="w-full h-10 text-xs font-medium border-amber-400/80 bg-amber-50/80 text-amber-900 hover:bg-amber-100 gap-2"
                 >
-                  <Play className="h-4 w-4 shrink-0" /> Try Live Demo (Restricted)
+                  <Play className="h-3.5 w-3.5 shrink-0" /> Try Live Demo (Restricted)
                 </Button>
 
-                <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">
-                    End-to-End Encrypted Access
+                <div className="flex items-center justify-center gap-1.5 text-muted-foreground">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-[11px] font-medium">
+                    Encrypted Pharmacy Session
                   </span>
                 </div>
-                <div className="flex items-start gap-2 bg-amber-50 p-3 rounded-xl border border-amber-100">
-                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-[9px] text-amber-800 font-bold leading-relaxed uppercase">
-                    Demo Mode is read-only (saving, deleting, printing &amp; settings locked). Have a WhatsApp Key? Click &quot;Activate License&quot; at the top.
+                <div className="flex items-start gap-2 bg-muted/60 p-2.5 rounded-md border border-border">
+                  <AlertCircle className="h-3.5 w-3.5 text-amber-700 shrink-0 mt-0.5" />
+                  <p className="text-[10.5px] text-muted-foreground leading-relaxed">
+                    Demo Mode is read-only (saving, deleting, printing &amp; settings locked). Have a WhatsApp Key? Click &quot;Activate License&quot; above.
                   </p>
                 </div>
                 <p className="text-center text-[clamp(8.5px,2.3vw,10.5px)] font-semibold text-muted-foreground pt-1 whitespace-nowrap tracking-tight">

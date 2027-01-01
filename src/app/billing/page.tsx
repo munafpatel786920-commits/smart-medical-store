@@ -478,26 +478,30 @@ export default function BillingPage() {
   const isReady = billItems.length > 0 && selectedCustomer && storeId;
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       <Sidebar />
-      <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
-        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight uppercase">Billing Checkout</h1>
-            <p className="text-muted-foreground font-medium">{storeConfig.storeName} • Tax Rate: {storeConfig.taxRate}%</p>
+      <main className="flex-1 w-full px-3 sm:px-4 md:px-5 py-4 md:py-5 pb-20 md:pb-8">
+        <header className="mb-8 pb-5 border-b border-border flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">
+              {storeConfig.storeName} · Tax Rate: {storeConfig.taxRate}%
+            </p>
+            <h1 className="font-headline text-3xl font-semibold tracking-tight text-foreground">
+              Billing Checkout
+            </h1>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-muted/50 rounded-xl border border-dashed text-[10px] font-bold text-muted-foreground uppercase">
-            <Keyboard className="h-3 w-3" />
-            <span>F2: Search | Ctrl+Enter: Print</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-card rounded-md border border-border text-xs text-muted-foreground">
+            <Keyboard className="h-3.5 w-3.5" />
+            <span>F2: Search · Ctrl+Enter: Print</span>
           </div>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="shadow-sm border-none bg-card/50">
+          <div className="lg:col-span-2 space-y-6 min-w-0">
+            <Card className="border border-border bg-card shadow-sm">
               <CardContent className="grid gap-4 md:grid-cols-3 pt-6">
-                <div className="space-y-2 relative">
-                  <Label className="text-xs font-black uppercase opacity-60">Select Patient</Label>
+                <div className="space-y-2 relative min-w-0">
+                  <Label className="text-xs font-medium text-muted-foreground">Select Patient</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
@@ -529,73 +533,73 @@ export default function BillingPage() {
                     )}
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase opacity-60">Consulting Doctor</Label>
+                <div className="space-y-2 min-w-0">
+                  <Label className="text-xs font-medium text-muted-foreground">Consulting Doctor</Label>
                   <div className="relative">
                     <Stethoscope className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                       placeholder="Dr. Name (Optional)" 
                       value={doctorName} 
                       onChange={(e) => setDoctorName(e.target.value)}
-                      className="pl-10 h-12 border-primary/20 font-bold"
+                      className="pl-10 h-11 border-border"
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase opacity-60">Payment Method</Label>
+                <div className="space-y-2 min-w-0">
+                  <Label className="text-xs font-medium text-muted-foreground">Payment Method</Label>
                   <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-                    <SelectTrigger className="h-12 border-primary/20 font-bold">
+                    <SelectTrigger className="h-11 border-border">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="cash">Cash Payment</SelectItem>
                       <SelectItem value="card">Card / UPI</SelectItem>
                       <SelectItem value="online">Online Transfer</SelectItem>
-                      <SelectItem value="credit" className="text-orange-600 font-bold">Credit (DUE)</SelectItem>
+                      <SelectItem value="credit" className="text-amber-700 font-medium">Credit (Due)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="shadow-md border-none overflow-hidden">
-              <CardHeader className="flex flex-row items-center justify-between pb-4 border-b bg-muted/20">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5 text-primary" /> Cart Items
+            <Card className="border border-border bg-card shadow-sm overflow-hidden">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/80">
+                <CardTitle className="font-headline text-lg font-semibold flex items-center gap-2 text-foreground">
+                  <ShoppingCart className="h-4 w-4 text-primary" /> Cart Items
                 </CardTitle>
-                <div className="relative w-64">
+                <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input 
                     ref={searchRef}
                     placeholder="Search medicine (F2)..." 
-                    className="pl-10 h-10 border-primary/20" 
+                    className="pl-10 h-10 border-border" 
                     value={searchMedicine} 
                     onChange={(e) => setSearchMedicine(e.target.value)} 
                   />
                   {searchMedicine && (
-                    <div className="absolute top-full left-0 right-0 mt-2 bg-popover border rounded-xl shadow-2xl z-50 overflow-hidden max-h-72 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-1.5 bg-popover border border-border rounded-md shadow-md z-50 overflow-hidden max-h-72 overflow-y-auto">
                       {filteredMedicines.map(m => (
-                        <button key={m.id} disabled={m.stock <= 0} className="w-full text-left px-4 py-3 hover:bg-accent flex justify-between items-center border-b last:border-0 disabled:opacity-50" onClick={() => addItemToBill(m)}>
-                          <div className="flex flex-col">
-                            <span className="font-bold">{m.name}</span>
-                            <span className={cn("text-[10px] font-bold", m.stock < 10 ? "text-red-500" : "text-muted-foreground")}>Stock: {m.stock}</span>
+                        <button key={m.id} disabled={m.stock <= 0} className="w-full text-left px-4 py-2.5 hover:bg-muted flex justify-between items-center border-b last:border-0 disabled:opacity-50" onClick={() => addItemToBill(m)}>
+                          <div className="flex flex-col min-w-0 pr-2">
+                            <span className="font-medium text-sm truncate">{m.name}</span>
+                            <span className={cn("text-xs font-mono tabular-nums", m.stock < 10 ? "text-destructive" : "text-muted-foreground")}>Stock: {m.stock}</span>
                           </div>
-                          <span className="font-black text-primary">{storeConfig.currency}{m.price.toFixed(2)}</span>
+                          <span className="font-mono tabular-nums font-semibold text-sm text-primary shrink-0">{storeConfig.currency}{m.price.toFixed(2)}</span>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
+              <CardContent className="p-0 overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-muted/30">
+                  <TableHeader className="bg-muted/40">
                     <TableRow>
-                      <TableHead className="pl-6 font-bold uppercase text-[10px]">Medicine</TableHead>
-                      <TableHead className="text-center font-bold uppercase text-[10px]">Qty</TableHead>
-                      <TableHead className="text-right font-bold uppercase text-[10px]">Price</TableHead>
-                      <TableHead className="text-right font-bold uppercase text-[10px]">Total</TableHead>
-                      <TableHead className="w-[60px]"></TableHead>
+                      <TableHead className="pl-6 font-medium text-xs text-muted-foreground">Medicine</TableHead>
+                      <TableHead className="text-center font-medium text-xs text-muted-foreground">Qty</TableHead>
+                      <TableHead className="text-right font-medium text-xs text-muted-foreground">Price</TableHead>
+                      <TableHead className="text-right font-medium text-xs text-muted-foreground">Total</TableHead>
+                      <TableHead className="w-[52px]"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -642,39 +646,46 @@ export default function BillingPage() {
             </Card>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             <Card className={cn(
-              "text-white shadow-2xl border-none overflow-hidden transition-colors", 
-              paymentMethod === 'credit' ? "bg-orange-600" : "bg-primary"
+              "text-primary-foreground shadow-sm border border-primary/80 overflow-hidden transition-colors",
+              paymentMethod === 'credit' ? "bg-amber-800 border-amber-900" : "bg-primary"
             )}>
-              <CardHeader className="border-b border-white/10">
-                <CardTitle className="text-xl font-black uppercase tracking-widest">Order Summary</CardTitle>
+              <CardHeader className="border-b border-white/15 pb-4">
+                <CardTitle className="font-headline text-xl font-semibold tracking-tight">
+                  Order Summary
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-5 pt-8">
-                <div className="flex justify-between text-xs font-bold opacity-70">
-                  <span>SUBTOTAL</span><span>{storeConfig.currency}{subtotal.toFixed(2)}</span>
+              <CardContent className="space-y-4 pt-6">
+                <div className="flex justify-between text-sm text-white/80">
+                  <span>Subtotal</span>
+                  <span className="font-mono tabular-nums">{storeConfig.currency}{subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-xs font-bold opacity-70">
-                  <span>TAX ({storeConfig.taxRate}%)</span><span>{storeConfig.currency}{tax.toFixed(2)}</span>
+                <div className="flex justify-between text-sm text-white/80">
+                  <span>Tax ({storeConfig.taxRate}%)</span>
+                  <span className="font-mono tabular-nums">{storeConfig.currency}{tax.toFixed(2)}</span>
                 </div>
                 <Separator className="bg-white/20" />
-                <div className="flex justify-between text-4xl font-black">
-                  <span>TOTAL</span><span>{storeConfig.currency}{total.toFixed(2)}</span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-medium text-white/90 uppercase tracking-wider">Total</span>
+                  <span className="font-mono tabular-nums text-3xl font-semibold truncate">
+                    {storeConfig.currency}{total.toFixed(2)}
+                  </span>
                 </div>
               </CardContent>
-              <CardFooter className="pt-4 pb-8">
-                <div className="w-full space-y-4">
+              <CardFooter className="pt-2 pb-6">
+                <div className="w-full space-y-3">
                   {!selectedCustomer && billItems.length > 0 && (
-                    <div className="bg-white/10 p-3 rounded-lg flex items-center gap-2 text-[10px] font-bold uppercase">
-                      <AlertCircle className="h-4 w-4" /> Please select a patient to proceed
+                    <div className="bg-white/10 p-2.5 rounded-md flex items-center gap-2 text-xs">
+                      <AlertCircle className="h-4 w-4 shrink-0" /> Please select a patient to proceed
                     </div>
                   )}
-                  <Button 
-                    className="w-full bg-accent text-accent-foreground font-black text-xl h-16 shadow-xl rounded-xl" 
-                    onClick={handleProcessBill} 
+                  <Button
+                    className="w-full bg-card text-primary hover:bg-background font-semibold text-sm h-12 rounded-md shadow-sm"
+                    onClick={handleProcessBill}
                     disabled={isProcessing || !isReady}
                   >
-                    {isProcessing ? <Loader2 className="animate-spin" /> : "GENERATE INVOICE"}
+                    {isProcessing ? <Loader2 className="animate-spin h-4 w-4" /> : "Generate Invoice"}
                   </Button>
                 </div>
               </CardFooter>

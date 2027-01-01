@@ -144,7 +144,7 @@ export default function StaffManagementPage() {
   if (isLoadingSession) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" /></div>;
   if (isDemo) {
     return (
-      <div className="flex min-h-screen bg-background">
+      <div className="flex flex-col min-h-screen bg-background">
         <Sidebar />
         <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
           <DemoLockedCard sectionName="Staff Management" />
@@ -156,7 +156,7 @@ export default function StaffManagementPage() {
   if (profile?.role !== 'store-owner') return <div className="flex flex-col items-center justify-center h-screen"><h1 className="text-2xl font-black uppercase tracking-widest text-muted-foreground">Unauthorized Access</h1></div>;
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       <Sidebar />
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">

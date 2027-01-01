@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { getFirebase } from "@/firebase";
 import { isConfigValid } from "@/firebase/config";
 import {
@@ -426,68 +425,71 @@ function ActivateAccountForm() {
 
   const passwordsMatch = retypePassword.length > 0 && password === retypePassword;
   const passwordsMismatch = retypePassword.length > 0 && password !== retypePassword;
-  const medicalBg = "https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=1000";
-
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
-      {/* Left Branded Panel */}
-      <div className="hidden md:flex md:w-1/2 relative overflow-hidden bg-primary">
-        <Image src={medicalBg} alt="Pharmacy" fill className="object-cover opacity-30 mix-blend-overlay" priority />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 via-primary/50 to-transparent" />
-        <div className="relative z-10 p-12 flex flex-col justify-between h-full text-white">
-          <div className="flex items-center gap-3">
-            <div className="bg-white p-2 rounded-xl shadow-lg">
-              <PillIcon className="h-8 w-8 text-primary" />
+      {/* Left Editorial Panel */}
+      <div className="hidden md:flex md:w-[46%] lg:w-1/2 relative bg-primary text-primary-foreground p-10 lg:p-14 flex-col justify-between border-r border-primary/80">
+        <div className="absolute inset-5 border border-primary-foreground/15 pointer-events-none rounded-sm" />
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-md border border-primary-foreground/30 bg-primary-foreground/10 flex items-center justify-center">
+            <PillIcon className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <h2 className="font-headline text-xl font-semibold tracking-tight text-primary-foreground">
+            Smart Medical
+          </h2>
+        </div>
+
+        <div className="relative z-10 space-y-6 max-w-md">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary-foreground/70">
+            License Activation
+          </p>
+          <h1 className="font-headline text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-primary-foreground">
+            Activate Your Pharmacy Account.
+          </h1>
+          <div className="h-px w-16 bg-primary-foreground/30" />
+          <p className="text-base leading-relaxed text-primary-foreground/80">
+            Use the one-time Activation Key sent to your WhatsApp to set up your permanent Login ID &amp; Password.
+          </p>
+          <div className="space-y-3 text-sm text-primary-foreground/85 pt-2">
+            <div className="flex items-center gap-3">
+              <span className="h-6 w-6 rounded-sm border border-primary-foreground/30 flex items-center justify-center font-mono text-xs">1</span>
+              Enter the Activation Key from WhatsApp
             </div>
-            <h2 className="text-2xl font-black uppercase tracking-tighter italic">Smart Medical</h2>
-          </div>
-          <div className="space-y-6">
-            <h1 className="text-5xl font-black leading-tight uppercase tracking-tighter">
-              Activate Your <br /> Pharmacy <br /> <span className="text-accent">Account.</span>
-            </h1>
-            <p className="text-lg font-medium opacity-85 max-w-md">
-              Use the one-time Activation Key sent to your WhatsApp to set up your permanent Login ID &amp; Password.
-            </p>
-            <div className="space-y-3 text-sm font-semibold opacity-90">
-              <div className="flex items-center gap-3">
-                <span className="h-7 w-7 rounded-full bg-white/20 flex items-center justify-center font-black text-xs">1</span>
-                Enter the Activation Key from WhatsApp
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="h-7 w-7 rounded-full bg-white/20 flex items-center justify-center font-black text-xs">2</span>
-                Choose your Login ID &amp; Password
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="h-7 w-7 rounded-full bg-white/20 flex items-center justify-center font-black text-xs">3</span>
-                Sign in anytime with your ID &amp; Password
-              </div>
+            <div className="flex items-center gap-3">
+              <span className="h-6 w-6 rounded-sm border border-primary-foreground/30 flex items-center justify-center font-mono text-xs">2</span>
+              Choose your Login ID &amp; Password
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="h-6 w-6 rounded-sm border border-primary-foreground/30 flex items-center justify-center font-mono text-xs">3</span>
+              Sign in anytime with your ID &amp; Password
             </div>
           </div>
-          <div className="text-[10px] font-bold opacity-50 uppercase tracking-[0.2em]">
-            © 2026 SMART MEDICAL SOLUTIONS
-          </div>
+        </div>
+
+        <div className="relative z-10 text-xs text-primary-foreground/60">
+          © 2026 Global Software · Smart Medical
         </div>
       </div>
 
       {/* Right Activation Form */}
-      <div className="flex-1 flex items-center justify-center p-6 md:p-10 bg-muted/30">
+      <div className="flex-1 flex items-center justify-center p-5 sm:p-8 md:p-10 bg-background">
         <div className="w-full max-w-md">
-          <Card className="border-none shadow-2xl bg-card/90 backdrop-blur-xl">
+          <Card className="border border-border bg-card shadow-sm">
             {activatedResult ? (
               <>
                 <CardHeader className="text-center space-y-3 pb-4">
-                  <div className="mx-auto h-16 w-16 rounded-full bg-green-100 flex items-center justify-center">
-                    <CheckCircle2 className="h-9 w-9 text-green-600" />
+                  <div className="mx-auto h-12 w-12 rounded border border-emerald-200 bg-emerald-50 flex items-center justify-center">
+                    <CheckCircle2 className="h-6 w-6 text-emerald-700" />
                   </div>
-                  <CardTitle className="text-2xl font-black uppercase tracking-tight text-green-700">
+                  <CardTitle className="font-headline text-2xl font-semibold tracking-tight text-emerald-800">
                     Account Activated!
                   </CardTitle>
-                  <CardDescription className="text-sm font-medium">
+                  <CardDescription className="text-sm">
                     Your store <strong>{activatedResult.storeName}</strong> is ready to use. Save your Login ID below.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="p-4 rounded-2xl bg-muted/50 border space-y-2">
+                <CardContent className="space-y-4">
+                  <div className="p-4 rounded bg-muted/50 border border-border space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-muted-foreground uppercase">Store ID</span>
                       <span className="font-mono font-black text-primary">{activatedResult.storeId}</span>

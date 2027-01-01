@@ -47,7 +47,7 @@ export default function ReportsPage() {
     const unsubSettings = onSnapshot(doc(firestore, "stores", storeId), (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.data();
-        setStoreConfig(prev => ({ ...prev, ...data }));
+        setStoreConfig((prev: any) => ({ ...prev, ...data }));
         setCurrency(data.currency || "₹");
       }
     });
@@ -181,7 +181,7 @@ export default function ReportsPage() {
 
   if (isDemo) {
     return (
-      <div className="flex min-h-screen bg-background text-foreground">
+      <div className="flex flex-col min-h-screen bg-background text-foreground">
         <Sidebar />
         <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
           <DemoLockedCard sectionName="Business Intelligence & Reports" />
@@ -192,7 +192,7 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
       <Sidebar />
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
         <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">

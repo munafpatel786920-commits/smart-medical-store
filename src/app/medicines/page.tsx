@@ -275,7 +275,7 @@ export default function MedicinesPage() {
   );
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
       <Sidebar />
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
